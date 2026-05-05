@@ -1,0 +1,51 @@
+游戏包含3各界面：
+1.开始前界面
+2.游戏中界面
+3.排行榜界面
+
+开始界面中点击开始游戏按钮（MoreGameBtn.png）进入游戏界面
+游戏界面中青蛙死亡游戏结束后跳转到排行榜界面
+排行帮界面点击返回按钮（ BackBtn.png）将返回到开始前界面
+
+Car中包含3种类型汽车的连续图片用来作成动画
+	Car01 ，Car02，Car03   都是从左往右移动的，将图片都左右翻转就可以从右向左移动。汽车只会随机出现在马路（Street.png ）上，与青蛙发生碰撞则青蛙死亡，游戏结束。显示在游戏中界面
+
+Frogie包含青蛙的各种动作的连续图片可以作成动画
+	Idle                     青蛙不动时
+	IdleToJump         青蛙向前移动/跳跃时
+	SV_Idle                青蛙面朝左不动时的连续图片，可以作成动画。面朝右时可以将这些图片左右镜像就行
+	SV_IdleToJump    青蛙向左挑起时的连续图片，可以作成动画。面朝右时可以将这些图片左右镜像就行
+	SV_JumpToIdle    青蛙向左落下时的连续图片（发生在跳起之后SV_IdleToJump），可以作成动画。面朝右时可以将这些图片左右镜像就行
+Other Assets 包含其它资源
+	accs01    浮萍  随机出现在河面（Water.png）上，青蛙落下时可以站在上面
+	accs02，accs03，accs04，Fence.png，为背景内容的装饰置于Bg.png的上一层，随机出现在界面中
+	accs05    为河的装饰，紧贴河（Water.png）的上面
+	Bg.png   背景 至于最底层，图片可以拉长或复制，保证游戏中界面青蛙向上移动时也始终完全有背景
+	Building01.png ，Building02.png，Bush.png，Tree.png，Wall.png为建筑物会和青蛙有碰撞，青蛙无法跳跃过去。随机出现在界面中。
+	Floor.png  马路（Street.png）的装饰，在马路的上方和下方各一条	
+	Street.png  马路，至于背景之上，车辆（Car01，Car02，Car03）之下
+	Water.png  河，显示在背景之上 ，青蛙落下后如果在河里则青蛙死亡游戏结束。
+	Wood01.png，Wood02.png，Wood03.png  浮木，随机出现在河之上，青蛙可以跳上去。
+UI    操作按钮及开始前界面和结束后界面要素图片
+	Arrow_left.png      左移动，显示在游戏中界面
+	Arrow_right.png    右移动，显示在游戏中界面
+	Arrow_up.png      前移动，显示在游戏中界面
+	AudioBtn.png    开启声音
+	AudioBtn_off.png 静音
+        
+        BackBtn.png 返回开始前界面按钮
+        BoxBtn.png
+
+	BronzeTrophy.png  铜皇冠 （排行榜的第三名）	
+	Frogie.png  开始前界面的青蛙图像
+	GoldTrophy.png 金皇冠（排行榜的第一名）	
+	Icon.png app的图标
+	LandingScreenBg.png 开始前画面的背景
+	LeaderboardBtn.png  跳转排行榜界面的按钮
+	LeaderboardList.png  排行榜中用户的背景
+        LeaderboardScreen.png  排行榜中的背景图片
+	Logo.png  开始前画面的logo，放在开始前界面
+        LogoBg.png  开始前画面的logo的背景，放在开始前界面的开始前画面的logo之下
+	MoreGameBtn.png 开始游戏按钮，放在开始前界面
+	RestartBtn.png  重新开始按钮
+	SilverTrophy.png  银色皇冠（排行榜的第二名）	
