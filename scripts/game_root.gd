@@ -334,9 +334,126 @@ func _generate_row_data(row: int) -> void:
 		config["count"] = min(4, count)
 		config["speed"] = min(190.0, 36.0 + float(stage) * 9.0 + rng.randf_range(-8.0, 12.0))
 		config["platform"] = rng.randi_range(0, 3)
+	elif row_type == ROW_SAFE:
+		config["blockers"] = _build_safe_blockers(row, rng)
 
 	row_types[row] = row_type
 	row_configs[row] = config
+
+
+func _build_safe_blockers(row: int, rng: RandomNumberGenerator) -> Array:
+	if row <= 1:
+		return []
+
+	var blockers: Array = []
+	var occupied: Array = []
+	for i in range(COLS):
+		occupied.append(false)
+
+	var stage := _stage_for_row(row)
+	var blocker_budget: int = min(5, 2 + int(stage / 3))
+	var blocker_defs: Array = [
+		{
+			"path": ENV_ROOT + "Tree.png",
+			"cells": 1,
+			"size": Vector2(76.0, 104.0),
+			"y": -18.0,
+			"weight": 24,
+		},
+		{
+			"path": ENV_ROOT + "Bush.png",
+			"cells": 1,
+			"size": Vector2(76.0, 66.0),
+			"y": 4.0,
+			"weight": 16,
+		},
+		{
+			"path": ENV_ROOT + "Fence.png",
+			"cells": 2,
+			"size": Vector2(144.0, 42.0),
+			"y": 14.0,
+			"weight": 18,
+		},
+		{
+			"path": ENV_ROOT + "Wall.png",
+			"cells": 2,
+			"size": Vector2(148.0, 46.0),
+			"y": 11.0,
+			"weight": 14,
+		},
+		{
+			"path": ENV_ROOT + "Building01.png",
+			"cells": 2,
+			"size": Vector2(132.0, 168.0),
+			"y": -48.0,
+			"weight": 9,
+		},
+		{
+			"path": ENV_ROOT + "Building02.png",
+			"cells": 3,
+			"size": Vector2(190.0, 168.0),
+			"y": -48.0,
+			"weight": 7,
+		},
+	]
+
+	var attempts := blocker_budget * 8
+	while blockers.size() < blocker_budget and attempts > 0:
+		attempts -= 1
+		var def: Dictionary = _weighted_blocker_def(blocker_defs, rng)
+		var cells := int(def.get("cells", 1))
+		var max_col := COLS - cells
+		if max_col < 0:
+			continue
+
+		var col := rng.randi_range(0, max_col)
+		if _blocker_overlaps(occupied, col, cells):
+			continue
+		if _open_cell_count_after(occupied, col, cells) < 4:
+			continue
+
+		var blocker := {
+			"path": String(def.get("path", "")),
+			"col": col,
+			"cells": cells,
+			"size": def.get("size", Vector2(80.0, 80.0)),
+			"y": float(def.get("y", 0.0)),
+		}
+		blockers.append(blocker)
+		for i in range(col, col + cells):
+			occupied[i] = true
+
+	return blockers
+
+
+func _weighted_blocker_def(defs: Array, rng: RandomNumberGenerator) -> Dictionary:
+	var total_weight := 0
+	for def in defs:
+		total_weight += int(def.get("weight", 1))
+
+	var pick := rng.randi_range(1, max(1, total_weight))
+	var cursor := 0
+	for def in defs:
+		cursor += int(def.get("weight", 1))
+		if pick <= cursor:
+			return def
+	return defs[0]
+
+
+func _blocker_overlaps(occupied: Array, col: int, cells: int) -> bool:
+	for i in range(col, col + cells):
+		if bool(occupied[i]):
+			return true
+	return false
+
+
+func _open_cell_count_after(occupied: Array, col: int, cells: int) -> int:
+	var open_count := 0
+	for i in range(COLS):
+		var would_block := i >= col and i < col + cells
+		if not bool(occupied[i]) and not would_block:
+			open_count += 1
+	return open_count
 
 
 func _choose_row_type(row: int) -> String:
@@ -439,10 +556,16 @@ func _decorate_row(row_node: Node2D, row: int, row_type: String) -> void:
 			_add_sprite(row_node, ENV_ROOT + "Fence.png", Vector2(628.0, 0.0), Vector2(110.0, 54.0), 1)
 			return
 
-		var decor_paths := [
-			ENV_ROOT + "Bush.png",
-			ENV_ROOT + "Tree.png",
-			ENV_ROOT + "Fence.png",
+		var config: Dictionary = row_configs.get(row, {})
+		var blockers: Array = config.get("blockers", [])
+		for blocker_value in blockers:
+			var blocker: Dictionary = blocker_value
+			var col := int(blocker.get("col", 0))
+			var cells := int(blocker.get("cells", 1))
+			var blocker_center := Vector2(_blocker_center_x(col, cells), float(blocker.get("y", 0.0)))
+			_add_sprite(row_node, String(blocker.get("path", "")), blocker_center, blocker.get("size", Vector2(80.0, 80.0)), 3)
+
+		var decor_paths: Array = [
 			ENV_ROOT + "accs02.png",
 			ENV_ROOT + "accs03.png",
 			ENV_ROOT + "accs04.png",
@@ -450,7 +573,8 @@ func _decorate_row(row_node: Node2D, row: int, row_type: String) -> void:
 		var decor_count := rng.randi_range(1, 3)
 		for i in range(decor_count):
 			var path := String(decor_paths[rng.randi_range(0, decor_paths.size() - 1)])
-			var x := rng.randf_range(60.0, 660.0)
+			var decor_col := _random_open_col(row, rng)
+			var x := _cell_x(decor_col) + rng.randf_range(-12.0, 12.0)
 			var y := rng.randf_range(-12.0, 12.0)
 			var size := rng.randf_range(42.0, 78.0)
 			_add_sprite(row_node, path, Vector2(x, y), Vector2(size, size), 1)
@@ -559,6 +683,36 @@ func _row_type(row: int) -> String:
 	return String(row_types.get(row, ROW_SAFE))
 
 
+func _blocker_center_x(col: int, cells: int) -> float:
+	return BOARD_LEFT + float(col) * CELL + float(cells) * CELL * 0.5
+
+
+func _col_from_x(x_pos: float) -> int:
+	return int(round((x_pos - CELL * 0.5) / CELL))
+
+
+func _is_blocked_cell(row: int, col: int) -> bool:
+	if _row_type(row) != ROW_SAFE:
+		return false
+	var config: Dictionary = row_configs.get(row, {})
+	var blockers: Array = config.get("blockers", [])
+	for blocker_value in blockers:
+		var blocker: Dictionary = blocker_value
+		var start_col := int(blocker.get("col", 0))
+		var cells := int(blocker.get("cells", 1))
+		if col >= start_col and col < start_col + cells:
+			return true
+	return false
+
+
+func _random_open_col(row: int, rng: RandomNumberGenerator) -> int:
+	for i in range(16):
+		var col := rng.randi_range(0, COLS - 1)
+		if not _is_blocked_cell(row, col):
+			return col
+	return 4
+
+
 func _move_left() -> void:
 	_try_move(Vector2(-1.0, 0.0))
 
@@ -588,6 +742,11 @@ func _try_move(direction_vector: Vector2) -> void:
 		return
 
 	_generate_rows_until(target_row + BUFFER_ROWS)
+	var target_col := _col_from_x(target_x)
+	if _is_blocked_cell(target_row, target_col):
+		if status_label != null:
+			status_label.text = "被障碍挡住"
+		return
 
 	is_jumping = true
 	_play_jump_animation(target_row)
