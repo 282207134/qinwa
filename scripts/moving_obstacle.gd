@@ -48,7 +48,7 @@ func setup(frame_paths: Array, fps: float, target_size: Vector2, obstacle_speed:
 	_sprite.flip_h = kind == "car" and direction < 0
 	_sprite.play()
 
-	var scale_factor = min(target_size.x / float(first_texture.get_width()), target_size.y / float(first_texture.get_height()))
+	var scale_factor: float = min(target_size.x / float(first_texture.get_width()), target_size.y / float(first_texture.get_height()))
 	_sprite.scale = Vector2(scale_factor, scale_factor)
 
 	if kind == "log":
